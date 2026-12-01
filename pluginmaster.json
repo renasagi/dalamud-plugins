@@ -49,7 +49,7 @@
     "Author": "renasagi",
     "Name": "Client Language Override",
     "InternalName": "ClientLanguageOverride",
-    "AssemblyVersion": "0.2.2.1",
+    "AssemblyVersion": "0.2.3.0",
     "Description": "Change the client language shown to other players without changing the game's text language. Use /clientlang to choose a language or turn the override off.",
     "Punchline": "Choose your reported client language.",
     "RepoUrl": "https://github.com/renasagi/dalamud-plugins",
@@ -63,11 +63,11 @@
     ],
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.2.1/ClientLanguageOverride.zip",
-    "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.2.1/ClientLanguageOverride.zip",
-    "LastUpdate": 1794354012,
+    "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.3.0/ClientLanguageOverride.zip",
+    "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.3.0/ClientLanguageOverride.zip",
+    "LastUpdate": 1796153399,
     "DownloadCount": 22,
-    "Changelog": "New settings default to your game's client language. Existing saved language choices are kept."
+    "Changelog": "Updated for FFXIV Windows build 2026.11.25.0000.0000. Existing language settings are preserved."
   },
   {
     "Author": "renasagi",
