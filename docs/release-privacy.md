@@ -5,6 +5,7 @@ Override and InfoBar. Private source is
 temporarily present on a GitHub-hosted runner. Only the audited plugin ZIP is
 uploaded. Builds are manually dispatched; publication is off by default. Runs
 with publication disabled test and audit the package without uploading an artifact.
+The SDK is pinned by `global.json` so hosted builds use the locally validated compiler.
 
 ## Logging and credentials
 
@@ -29,6 +30,11 @@ manifest and dependency JSON. It checks UTF-8 and both UTF-16 byte orders and
 alignments, decoded JSON strings and keys, assembly identity metadata, paths,
 email addresses, credential markers, debug information, signing identities and
 repository provenance. It rejects installation-specific manifest data.
+
+DLL text and parsed string literals match complete identifiers, so a short name
+inside an unrelated ordinary word does not reject a package. Filenames, symbol
+metadata, assembly attributes and JSON retain substring checks. Path, email and
+credential checks apply to all text regardless of identifier boundaries.
 
 ZIP timestamps are set to `1980-01-01 00:00:00`. Comments, extra fields, creator OS
 and file attributes are removed. The output path is created only after the final

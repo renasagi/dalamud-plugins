@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Reflection.Metadata;
+using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Security.Cryptography;
 using System.Text;
@@ -106,7 +107,8 @@ internal static partial class ArtifactPackage
             stream.CopyTo(buffer);
             var bytes = buffer.ToArray();
 
-            ScanStrings(entry.Name, bytes, forbiddenTerms);
+            ScanStrings(entry.Name, bytes, forbiddenTerms,
+                wholeIdentifiers: extension.Equals(".dll", StringComparison.OrdinalIgnoreCase));
 
             if (extension.Equals(".dll", StringComparison.OrdinalIgnoreCase))
                 AuditAssembly(entry.Name, bytes, forbiddenTerms);
@@ -192,6 +194,21 @@ internal static partial class ArtifactPackage
         }
 
         var reader = peReader.GetMetadataReader();
+        // Symbol names and assembly attributes remain strict substring checks.
+        var stringHeapSize = reader.GetHeapSize(HeapIndex.String);
+        for (var handle = MetadataTokens.StringHandle(1);
+             !handle.IsNil && MetadataTokens.GetHeapOffset(handle) < stringHeapSize;
+             handle = reader.GetNextHandle(handle))
+            ScanText("Metadata", reader.GetString(handle), forbiddenTerms);
+
+        // Parse literals separately so heap length bytes cannot obscure boundaries.
+        // Ordinary words can contain a short identifier without identifying a person.
+        var userHeapSize = reader.GetHeapSize(HeapIndex.UserString);
+        for (var handle = MetadataTokens.UserStringHandle(1);
+             !handle.IsNil && MetadataTokens.GetHeapOffset(handle) < userHeapSize;
+             handle = reader.GetNextHandle(handle))
+            ScanText("Literal", reader.GetUserString(handle), forbiddenTerms, wholeIdentifiers: true);
+
         var assembly = reader.GetAssemblyDefinition();
         var assemblyName = reader.GetString(assembly.Name);
         if ((peReader.PEHeaders.CorHeader!.Flags & CorFlags.StrongNameSigned) != 0 ||
@@ -201,6 +218,7 @@ internal static partial class ArtifactPackage
         foreach (var attributeHandle in assembly.GetCustomAttributes())
         {
             var attribute = reader.GetCustomAttribute(attributeHandle);
+            ScanStrings("Assembly attribute", reader.GetBlobBytes(attribute.Value), forbiddenTerms);
             var typeName = GetAttributeTypeName(reader, attribute.Constructor);
             var blob = reader.GetBlobReader(attribute.Value);
             if (blob.RemainingBytes < 2 || blob.ReadUInt16() != 1)
@@ -278,10 +296,11 @@ internal static partial class ArtifactPackage
     private static string JoinTypeName(MetadataReader reader, TypeDefinition type) =>
         $"{reader.GetString(type.Namespace)}.{reader.GetString(type.Name)}";
 
-    private static void ScanStrings(string source, byte[] bytes, IReadOnlyList<string> forbiddenTerms)
+    private static void ScanStrings(string source, byte[] bytes, IReadOnlyList<string> forbiddenTerms,
+        bool wholeIdentifiers = false)
     {
         foreach (var text in ExtractStrings(bytes))
-            ScanText(source, text, forbiddenTerms);
+            ScanText(source, text, forbiddenTerms, wholeIdentifiers);
     }
 
     private static IEnumerable<string> ExtractStrings(byte[] bytes)
@@ -311,11 +330,17 @@ internal static partial class ArtifactPackage
                 ScanJson(item, terms);
     }
 
-    private static void ScanText(string source, string text, IReadOnlyList<string> forbiddenTerms)
+    private static void ScanText(string source, string text, IReadOnlyList<string> forbiddenTerms,
+        bool wholeIdentifiers = false)
     {
         foreach (var term in forbiddenTerms)
         {
-            if (text.Contains(term, StringComparison.OrdinalIgnoreCase))
+            var matches = text.Contains(term, StringComparison.OrdinalIgnoreCase);
+            if (matches && wholeIdentifiers)
+                matches = Regex.IsMatch(text,
+                    @"(?<![\p{L}\p{N}])" + Regex.Escape(term) + @"(?![\p{L}\p{N}])",
+                    RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(2));
+            if (matches)
                 throw new PrivacyException("Package contains a forbidden identifier.");
         }
 

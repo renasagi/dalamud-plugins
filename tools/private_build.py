@@ -133,6 +133,7 @@ def build(workspace):
         'EmbedAllSources': 'false', 'EnableSourceLink': 'false', 'PublishRepositoryUrl': 'false',
         'GenerateRepositoryUrlAttribute': 'false', 'IncludeSourceRevisionInInformationalVersion': 'false',
         'EnableSourceControlManagerQueries': 'false', 'Deterministic': 'true',
+        'DeterministicSourcePaths': 'false',
         'SignAssembly': 'false', 'PublicSign': 'false',
     }
     for item in [project, *tests]:

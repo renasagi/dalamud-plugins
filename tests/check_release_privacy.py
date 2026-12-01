@@ -37,12 +37,13 @@ class PackagePrivacy(unittest.TestCase):
         cls.root = Path(cls.temp.name)
         fixture = cls.root / 'fixture'
         fixture.mkdir()
+        (fixture / 'global.json').write_bytes((ROOT / 'global.json').read_bytes())
         (fixture / 'Fixture.csproj').write_text('''<Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup><TargetFramework>net10.0</TargetFramework><DebugType>none</DebugType>
 <DebugSymbols>false</DebugSymbols><Company>Fixture</Company><Copyright></Copyright>
 <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 <Deterministic>true</Deterministic></PropertyGroup></Project>''')
-        (fixture / 'Class.cs').write_text('public class Fixture { }')
+        (fixture / 'Class.cs').write_text('public class Fixture { public static string Label => "Example"; }')
         build(['tools/ReleaseSanitizer', '-c', 'Release'], ROOT)
         build(['Fixture.csproj', '-c', 'Release'], fixture)
         cls.dll = (fixture / 'bin/Release/net10.0/Fixture.dll').read_bytes()
@@ -136,6 +137,20 @@ class PackagePrivacy(unittest.TestCase):
                 self.assertNotIn(term, result.stdout + result.stderr)
                 self.assertFalse(output.exists())
 
+    def test_normal_word_is_not_a_short_identifier(self):
+        result, _ = self.run_tool(self.package(), terms='Exam')
+        self.assertEqual(result.returncode, 0)
+
+    def test_standalone_short_identifier_is_rejected(self):
+        self.rejected(self.package(dll=self.dll + b'\0Exam\0'), terms='Exam')
+
+    def test_symbol_metadata_still_rejects_identifier_fragments(self):
+        self.rejected(self.package(), terms='Fixt')
+
+    def test_json_still_rejects_identifier_fragments(self):
+        self.manifest['Description'] = 'prefix' + MARKER + 'suffix'
+        self.rejected(self.package())
+
     def test_json_escaped_identifier_is_rejected(self):
         value = ''.join('\\u%04x' % ord(c) for c in MARKER)
         data = json.dumps(self.manifest)[:-1] + ',"Description":"' + value + '"}'
@@ -192,6 +207,8 @@ class BuildPrivacy(unittest.TestCase):
                     self.assertNotIn('SOURCE_KEY', kwargs['env'])
                     self.assertNotIn('GH_TOKEN', kwargs['env'])
                     self.assertFalse(any(arg.startswith('-p:PathMap=') for arg in args))
+                    if args[1] == 'build':
+                        self.assertIn('-p:DeterministicSourcePaths=false', args)
                 target = subprocess.CompletedProcess([], 0, stdout=str(output / (name + '.dll')))
                 with mock.patch.dict(os.environ, {'PLUGIN': name, 'SOURCE_KEY': MARKER, 'GH_TOKEN': MARKER}), mock.patch.object(helper, 'quiet', side_effect=command), mock.patch.object(helper.subprocess, 'run', return_value=target):
                     helper.build(root)
