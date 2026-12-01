@@ -36,7 +36,7 @@ New settings start with your game's client language. Existing saved choices are 
 
 Install or update **Client Language Override** from `/xlplugins`.
 
-Language override supports FFXIV Windows build `2026.11.03.0000.0000` and
+Language override supports FFXIV Windows build `2026.11.25.0000.0000` and
 requires Dalamud API 15. On other game builds, the plugin opens an update
 warning and leaves language override inactive. Saved settings are kept.
 If Search Info still shows the previous language, restart the game.
