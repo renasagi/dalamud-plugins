@@ -1,6 +1,7 @@
 # Release privacy
 
-The public build workflow supports CritLuck and Party Initials. Private source is
+The public build workflow supports CritLuck, Party Initials, Client Language
+Override and InfoBar. Private source is
 temporarily present on a GitHub-hosted runner. Only the audited plugin ZIP is
 uploaded. Builds are manually dispatched; publication is off by default. Runs
 with publication disabled test and audit the package without uploading an artifact.

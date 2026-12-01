@@ -7,7 +7,7 @@ on:
         description: Plugin to build
         required: true
         type: choice
-        options: [CritLuck, PartyInitials]
+        options: [CritLuck, PartyInitials, ClientLanguageOverride, InfoBar]
       tag:
         description: New release tag (plugin-vX.Y.Z)
         required: true
@@ -47,8 +47,8 @@ jobs:
 
       - name: Clone source and remove credentials and Git metadata
         env:
-          SOURCE_URL: ${{ inputs.plugin == 'CritLuck' && secrets.CRITLUCK_SOURCE_URL || secrets.PARTYINITIALS_SOURCE_URL }}
-          SOURCE_KEY: ${{ inputs.plugin == 'CritLuck' && secrets.CRITLUCK_SOURCE_KEY || secrets.PARTYINITIALS_SOURCE_KEY }}
+          SOURCE_URL: ${{ inputs.plugin == 'CritLuck' && secrets.CRITLUCK_SOURCE_URL || inputs.plugin == 'PartyInitials' && secrets.PARTYINITIALS_SOURCE_URL || inputs.plugin == 'ClientLanguageOverride' && secrets.CLIENTLANGUAGEOVERRIDE_SOURCE_URL || inputs.plugin == 'InfoBar' && secrets.INFOBAR_SOURCE_URL }}
+          SOURCE_KEY: ${{ inputs.plugin == 'CritLuck' && secrets.CRITLUCK_SOURCE_KEY || inputs.plugin == 'PartyInitials' && secrets.PARTYINITIALS_SOURCE_KEY || inputs.plugin == 'ClientLanguageOverride' && secrets.CLIENTLANGUAGEOVERRIDE_SOURCE_KEY || inputs.plugin == 'InfoBar' && secrets.INFOBAR_SOURCE_KEY }}
         run: python tools/private_build.py clone
 
       - name: Download public Dalamud references

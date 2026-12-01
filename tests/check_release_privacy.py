@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import stat
 import sys
 import tempfile
 import unittest
@@ -178,10 +179,30 @@ class PackagePrivacy(unittest.TestCase):
 
 
 class BuildPrivacy(unittest.TestCase):
+    def test_all_plugins_package_only_their_three_release_files(self):
+        self.assertEqual(set(helper.PLUGINS), {'CritLuck', 'PartyInitials', 'ClientLanguageOverride', 'InfoBar'})
+        for name in helper.PLUGINS:
+            with self.subTest(plugin=name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                output = root / 'source/bin/Release'
+                output.mkdir(parents=True)
+                for suffix in ('.dll', '.json', '.deps.json', '.pdb'):
+                    (output / (name + suffix)).write_bytes(b'synthetic fixture')
+                def command(args, **kwargs):
+                    self.assertNotIn('SOURCE_KEY', kwargs['env'])
+                    self.assertNotIn('GH_TOKEN', kwargs['env'])
+                    self.assertFalse(any(arg.startswith('-p:PathMap=') for arg in args))
+                target = subprocess.CompletedProcess([], 0, stdout=str(output / (name + '.dll')))
+                with mock.patch.dict(os.environ, {'PLUGIN': name, 'SOURCE_KEY': MARKER, 'GH_TOKEN': MARKER}), mock.patch.object(helper, 'quiet', side_effect=command), mock.patch.object(helper.subprocess, 'run', return_value=target):
+                    helper.build(root)
+                with zipfile.ZipFile(root / 'source/release-input.zip') as archive:
+                    self.assertEqual(set(archive.namelist()), {name + suffix for suffix in ('.dll', '.json', '.deps.json')})
+
     def test_child_output_is_discarded_even_on_failure(self):
         script = 'import sys; print("' + MARKER + '"); print("' + MARKER + '", file=sys.stderr); sys.exit(1)'
         probe = ('import sys; sys.path.insert(0, "tools"); import private_build as p; '
-                 'p.quiet([sys.executable, "-c", ' + repr(script) + '])')
+                 'p.build=lambda _:p.quiet([sys.executable, "-c", ' + repr(script) + ']); '
+                 'sys.argv=["private_build.py", "build"]; sys.exit(p.main())')
         result = subprocess.run([sys.executable, '-c', probe], cwd=ROOT, capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn(MARKER, result.stdout + result.stderr)
@@ -231,6 +252,17 @@ class BuildPrivacy(unittest.TestCase):
                 helper.remove_tree(parent, parent)
             with self.assertRaises(helper.Rejected):
                 helper.remove_tree(parent.parent, parent)
+
+    def test_cleanup_removes_readonly_git_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            metadata = root / 'source/.git'
+            pack = metadata / 'objects/pack/example.pack'
+            pack.parent.mkdir(parents=True)
+            pack.write_bytes(b'synthetic-pack')
+            pack.chmod(stat.S_IREAD)
+            helper.remove_tree(metadata, root / 'source')
+            self.assertFalse(metadata.exists())
 
     def test_release_tag_cannot_inject_commands(self):
         with mock.patch.dict(os.environ, {'PLUGIN': 'CritLuck', 'RELEASE_TAG': "critluck-v1.0.0'; echo secret"}), mock.patch.object(helper, 'quiet') as run:

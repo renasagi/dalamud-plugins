@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -14,8 +15,10 @@ import zipfile
 
 
 PLUGINS = {
-    'CritLuck': ('CritLuck.sln', 'tests/CritLuck.MathChecks', 'CritLuck/bin/x64/Release/CritLuck/latest.zip'),
-    'PartyInitials': ('PartyInitials.sln', 'tests/PartyInitials.Checks', 'PartyInitials/bin/x64/Release/PartyInitials/latest.zip'),
+    'CritLuck': ('CritLuck/CritLuck.csproj', ['tests/CritLuck.MathChecks', 'tests/CritLuck.InspectChecks']),
+    'PartyInitials': ('PartyInitials/PartyInitials.csproj', ['tests/PartyInitials.Checks']),
+    'ClientLanguageOverride': ('ClientLanguageOverride.csproj', ['tests/ClientLanguageOverride.Checks']),
+    'InfoBar': ('InfoBar/InfoBar.csproj', ['tests/InfoBar.Checks']),
 }
 HOST_KEY = 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n'
 PUBLIC_REPO = 'https://github.com/renasagi/dalamud-plugins'
@@ -65,7 +68,19 @@ def remove_tree(path, parent):
     # Resolve and check the boundary before any recursive deletion on Windows.
     resolved = inside(path, parent)
     if resolved.exists():
-        shutil.rmtree(resolved)
+        def clear_readonly(function, filename, error):
+            if not isinstance(error[1], PermissionError):
+                raise error[1]
+            target = inside(filename, parent)
+            if target != resolved and not target.is_relative_to(resolved):
+                raise Rejected()
+            os.chmod(target, target.stat().st_mode | stat.S_IWUSR)
+            function(filename)
+        # Git pack files are read-only on Windows, including fresh clones.
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(resolved, onexc=lambda fn, name, error: clear_readonly(fn, name, (None, error, None)))
+        else:
+            shutil.rmtree(resolved, onerror=clear_readonly)
 
 
 def clone(workspace):
@@ -105,7 +120,7 @@ def clone(workspace):
 
 def build(workspace):
     name = plugin()
-    solution, tests, _ = PLUGINS[name]
+    project, tests = PLUGINS[name]
     source = inside(workspace / 'source', workspace)
     if (source / '.git').exists():
         raise Rejected()
@@ -113,23 +128,38 @@ def build(workspace):
     for variable in ['SOURCE_KEY', 'SOURCE_URL', 'GIT_SSH_COMMAND', 'GH_TOKEN', 'GITHUB_TOKEN', 'SANITIZER_FORBIDDEN_TERMS']:
         env.pop(variable, None)
     env['DOTNET_CLI_TELEMETRY_OPTOUT'] = '1'
-    quiet(['dotnet', 'restore', str(source / solution), '--locked-mode', '--verbosity', 'quiet'], env=env)
     properties = {
         'DebugType': 'none', 'DebugSymbols': 'false', 'EmbedUntrackedSources': 'false',
         'EmbedAllSources': 'false', 'EnableSourceLink': 'false', 'PublishRepositoryUrl': 'false',
         'GenerateRepositoryUrlAttribute': 'false', 'IncludeSourceRevisionInInformationalVersion': 'false',
         'EnableSourceControlManagerQueries': 'false', 'Deterministic': 'true',
-        'PathMap': str(source) + '=/_/', 'SignAssembly': 'false', 'PublicSign': 'false',
+        'SignAssembly': 'false', 'PublicSign': 'false',
     }
-    quiet(['dotnet', 'build', str(source / solution), '--configuration', 'Release', '--no-restore',
-           '--verbosity', 'quiet', *['-p:' + k + '=' + v for k, v in properties.items()]], env=env)
-    quiet(['dotnet', 'run', '--project', str(source / tests), '--configuration', 'Release', '--no-build'], env=env)
+    for item in [project, *tests]:
+        quiet(['dotnet', 'restore', str(source / item), '--locked-mode', '--verbosity', 'quiet'], env=env)
+        # Preserve each project's guarded path mapping, including its trailing separator.
+        quiet(['dotnet', 'build', str(source / item), '--configuration', 'Release', '--no-restore',
+               '--verbosity', 'quiet', *['-p:' + k + '=' + v for k, v in properties.items()]], env=env)
+    for item in tests:
+        quiet(['dotnet', 'run', '--project', str(source / item), '--configuration', 'Release', '--no-build'], env=env)
+    result = subprocess.run(['dotnet', 'msbuild', str(source / project), '-p:Configuration=Release',
+                             '-getProperty:TargetPath'], env=env, stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+    if result.returncode:
+        raise Rejected()
+    target = inside(Path(result.stdout.strip()), source)
+    if target.name != name + '.dll':
+        raise Rejected()
+    with zipfile.ZipFile(source / 'release-input.zip', 'x', compression=zipfile.ZIP_DEFLATED) as archive:
+        for suffix in ('.dll', '.json', '.deps.json'):
+            payload = inside(target.parent / (name + suffix), source)
+            archive.write(payload, arcname=payload.name)
 
 
 def sanitize(workspace, verify=False):
     policy()
     name = plugin()
-    package = workspace / ('incoming/' + name + '.zip' if verify else 'source/' + PLUGINS[name][2])
+    package = workspace / ('incoming/' + name + '.zip' if verify else 'source/release-input.zip')
     output = workspace / 'out' / (name + '.zip')
     inside(output, workspace)
     if output.exists():
