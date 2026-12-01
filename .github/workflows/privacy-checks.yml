@@ -1,0 +1,27 @@
+name: Release privacy checks
+
+on:
+  push:
+    paths: ['tools/ReleaseSanitizer/**', 'tools/private_build.py', 'tests/check_release_privacy.py', '.github/workflows/**']
+  pull_request:
+    paths: ['tools/ReleaseSanitizer/**', 'tools/private_build.py', 'tests/check_release_privacy.py', '.github/workflows/**']
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Check privacy with synthetic data only
+        run: python tests/check_release_privacy.py

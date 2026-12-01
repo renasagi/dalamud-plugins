@@ -7,128 +7,113 @@ on:
         description: Plugin to build
         required: true
         type: choice
-        options:
-          - CritLuck
-          - PartyInitials
+        options: [CritLuck, PartyInitials]
       tag:
-        description: Release tag
+        description: New release tag (plugin-vX.Y.Z)
         required: true
         type: string
       publish:
-        description: Publish or replace the GitHub release asset
+        description: Publish a new GitHub release
         required: true
         default: false
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  PLUGIN: ${{ inputs.plugin }}
 
 jobs:
   build:
     runs-on: windows-2022
-
+    timeout-minutes: 20
     steps:
-      - name: Checkout feed
-        uses: actions/checkout@v7
+      - name: Checkout release tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Register individual privacy masks
+        env:
+          SANITIZER_FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_IDENTIFIERS }}
+        run: python tools/private_build.py mask
 
       - name: Install .NET
-        uses: actions/setup-dotnet@v6
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: 10.0.x
 
-      - name: Select plugin
-        id: plugin
-        shell: pwsh
-        run: |
-          if ('${{ inputs.plugin }}' -eq 'CritLuck') {
-            'solution=CritLuck.sln' >> $env:GITHUB_OUTPUT
-            'tests=tests/CritLuck.MathChecks' >> $env:GITHUB_OUTPUT
-            'package=CritLuck/bin/x64/Release/CritLuck/latest.zip' >> $env:GITHUB_OUTPUT
-            'asset=CritLuck.zip' >> $env:GITHUB_OUTPUT
-            'title=CritLuck' >> $env:GITHUB_OUTPUT
-          } else {
-            'solution=PartyInitials.sln' >> $env:GITHUB_OUTPUT
-            'tests=tests/PartyInitials.Checks' >> $env:GITHUB_OUTPUT
-            'package=PartyInitials/bin/x64/Release/PartyInitials/latest.zip' >> $env:GITHUB_OUTPUT
-            'asset=PartyInitials.zip' >> $env:GITHUB_OUTPUT
-            'title=Party Initials' >> $env:GITHUB_OUTPUT
-          }
-
-      - name: Clone private source
-        shell: bash
+      - name: Clone source and remove credentials and Git metadata
         env:
           SOURCE_URL: ${{ inputs.plugin == 'CritLuck' && secrets.CRITLUCK_SOURCE_URL || secrets.PARTYINITIALS_SOURCE_URL }}
           SOURCE_KEY: ${{ inputs.plugin == 'CritLuck' && secrets.CRITLUCK_SOURCE_KEY || secrets.PARTYINITIALS_SOURCE_KEY }}
-        run: |
-          temp_dir=$(cygpath -u "$RUNNER_TEMP")
-          key="$temp_dir/source_key"
-          known_hosts="$temp_dir/known_hosts"
-          printf '%s\n' "$SOURCE_KEY" > "$key"
-          ssh-keyscan -t ed25519 github.com > "$known_hosts"
-          GIT_SSH_COMMAND="ssh -F /dev/null -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$known_hosts" git clone --depth 1 "$SOURCE_URL" source
+        run: python tools/private_build.py clone
 
-      - name: Download Dalamud
+      - name: Download public Dalamud references
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile latest.zip
           Expand-Archive -Force latest.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
 
-      - name: Restore
-        shell: pwsh
-        run: dotnet restore "source/${{ steps.plugin.outputs.solution }}" --locked-mode --verbosity quiet
+      - name: Restore, build and test with private output suppressed
+        run: python tools/private_build.py build
 
-      - name: Build without provenance metadata
-        shell: pwsh
-        run: |
-          $sourceRoot = (Resolve-Path source).Path
-          dotnet build "source/${{ steps.plugin.outputs.solution }}" --configuration Release --no-restore --verbosity quiet `
-            -p:DebugType=none `
-            -p:DebugSymbols=false `
-            -p:EmbedUntrackedSources=false `
-            -p:EmbedAllSources=false `
-            -p:PublishRepositoryUrl=false `
-            -p:GenerateRepositoryUrlAttribute=false `
-            -p:IncludeSourceRevisionInInformationalVersion=false `
-            -p:EnableSourceControlManagerQueries=false `
-            -p:Deterministic=true `
-            "-p:PathMap=$sourceRoot=/_/"
-
-      - name: Test
-        shell: pwsh
-        run: dotnet run --project "source/${{ steps.plugin.outputs.tests }}" --configuration Release --no-build
-
-      - name: Sanitize and audit package
-        shell: pwsh
+      - name: Audit and sanitize package
         env:
           SANITIZER_FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_IDENTIFIERS }}
-        run: |
-          New-Item -ItemType Directory -Force out | Out-Null
-          dotnet run --project tools/ReleaseSanitizer --configuration Release -- `
-            "source/${{ steps.plugin.outputs.package }}" `
-            "out/${{ steps.plugin.outputs.asset }}" `
-            "https://github.com/${{ github.repository }}"
+        run: python tools/private_build.py sanitize
 
-      - name: Upload sanitized build
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ inputs.plugin }}-${{ inputs.tag }}
-          path: out/${{ steps.plugin.outputs.asset }}
-          if-no-files-found: error
-          retention-days: 7
-
-      - name: Publish release
+      - name: Upload only the audited ZIP
         if: ${{ inputs.publish }}
-        shell: pwsh
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sanitized-package
+          path: out/${{ inputs.plugin }}.zip
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Remove private source after success or failure
+        if: always()
+        run: python tools/private_build.py cleanup
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout release tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Register individual privacy masks
+        env:
+          SANITIZER_FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_IDENTIFIERS }}
+        run: python tools/private_build.py mask
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download this run's audited package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: sanitized-package
+          path: incoming
+
+      - name: Independently verify package before publication
+        env:
+          SANITIZER_FORBIDDEN_TERMS: ${{ secrets.FORBIDDEN_IDENTIFIERS }}
+        run: python tools/private_build.py verify
+
+      - name: Publish new release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = '${{ inputs.tag }}'
-          $asset = 'out/${{ steps.plugin.outputs.asset }}'
-          $version = $tag -replace '^.+-v', ''
-          if (gh release view $tag --repo $env:GITHUB_REPOSITORY 2>$null) {
-            gh release upload $tag $asset --clobber --repo $env:GITHUB_REPOSITORY
-          } else {
-            gh release create $tag $asset --repo $env:GITHUB_REPOSITORY `
-              --title "${{ steps.plugin.outputs.title }} $version" `
-              --notes ""
-          }
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: python tools/private_build.py publish
