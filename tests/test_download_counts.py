@@ -31,9 +31,10 @@ class DownloadCountsTests(unittest.TestCase):
             release("clientlanguageoverride-v0.2.0", [asset(4, "ClientLanguageOverride.zip", 7)], prerelease=True),
             release("clientlanguageoverride-v0.2.1", [asset(5, "ClientLanguageOverride.zip", 4)], prerelease=True),
             release("infobar-v0.1.0", [asset(6, "InfoBar.zip", 3)]),
+            release("reprise-v0.0.1", [asset(7, "Reprise.zip", 2)]),
         ]
         self.assertEqual(counts.count_downloads(releases), {
-            "CritLuck": 19, "PartyInitials": 27, "ClientLanguageOverride": 11, "InfoBar": 3,
+            "CritLuck": 19, "PartyInitials": 27, "ClientLanguageOverride": 11, "InfoBar": 3, "ReplayConverter": 2,
         })
 
     def test_every_feed_plugin_has_a_matching_download_source(self):

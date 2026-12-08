@@ -14,6 +14,18 @@ Open `/xlplugins` to browse and install the plugins.
 | InfoBar | Hides and restores selected Server Info Bar entries. | `/infobar` |
 | Client Language Override | Selects the client language reported to other players. | `/clientlang` |
 | Party Initials | Changes party-list and chat name formats. | `/pli` |
+| Reprise | Converts supported older Duty Recorder recordings. | `/reprise` |
+
+## Reprise
+
+Reprise opens to the left of Duty Recorder, or with `/reprise`. Search by duty
+or recording name, sort by date or name, and double-click a recording to rename it.
+
+Select an older recording and click **Convert and add to ARR**. Refresh
+**A Realm Recorded (ARR)** to select and play the converted copy. Originals are kept.
+Recordings already on the current version are hidden from the conversion list.
+
+Supports FFXIV Windows build `2026.11.25.0000.0000`.
 
 ## CritLuck
 

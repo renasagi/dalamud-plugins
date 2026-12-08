@@ -17,6 +17,7 @@ SOURCES = {
     "PartyInitials": ("partyinitials-v", "PartyInitials.zip"),
     "ClientLanguageOverride": ("clientlanguageoverride-v", "ClientLanguageOverride.zip"),
     "InfoBar": ("infobar-v", "InfoBar.zip"),
+    "ReplayConverter": ("reprise-v", "Reprise.zip"),
 }
 MAX_COUNT = (1 << 63) - 1
 
