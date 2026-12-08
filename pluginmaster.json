@@ -93,5 +93,33 @@
     "LastUpdate": 1792878813,
     "Changelog": "Hide and restore selected Server Info Bar entries with /infobar. Entry names and aliases are detected automatically.",
     "DownloadCount": 11
+  },
+  {
+    "Author": "renasagi",
+    "Name": "Reprise",
+    "InternalName": "ReplayConverter",
+    "AssemblyVersion": "0.0.1.0",
+    "Description": "Browse, rename and convert supported older Duty Recorder recordings. Opens beside Duty Recorder. Use /reprise to open it separately.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/renasagi/dalamud-plugins",
+    "Tags": [
+      "replay",
+      "converter",
+      "utility"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Convert Duty Recorder recordings for your current game version.",
+    "AcceptsFeedback": false,
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
+    "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
+    "LastUpdate": 1796773164,
+    "DownloadCount": 0,
+    "Changelog": "Convert supported older Duty Recorder recordings. Search, sort and rename recordings beside Duty Recorder."
   }
 ]
