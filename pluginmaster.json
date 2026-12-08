@@ -119,7 +119,7 @@
     "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
     "LastUpdate": 1796773164,
-    "DownloadCount": 0,
+    "DownloadCount": 5,
     "Changelog": "Convert supported older Duty Recorder recordings. Search, sort and rename recordings beside Duty Recorder."
   }
 ]
