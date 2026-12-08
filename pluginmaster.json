@@ -23,8 +23,8 @@
   {
     "Author": "renasagi",
     "Name": "Party Initials",
-    "Punchline": "Deprecated. Use Vanilla+'s Game Config Command instead.",
-    "Description": "Party Initials is deprecated and remains available to download. Use Vanilla+'s Game Config Command feature instead. Enable the feature in Vanilla+ settings, then run these commands outside combat for initials:\n/gameconfig control PartyListNameType 3\n/gameconfig ui LogNameType 3\nUse 0 for full names, 1 for Forename S., 2 for F. Surname, or 3 for F. S. Use the same value in both commands. Existing /pli and /partyinitials commands still work.",
+    "Punchline": "Party-list and chat name formats.",
+    "Description": "Use /pli for initials, /pli full for full names, /pli forename for Forename S., or /pli surname for F. Surname. Party Initials is deprecated. Vanilla+ provides these controls through its Game Config Command feature.",
     "InternalName": "PartyInitials",
     "AssemblyVersion": "1.1.1.0",
     "ApplicableVersion": "any",
@@ -42,7 +42,7 @@
     "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/partyinitials-v1.1.1/PartyInitials.zip",
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/partyinitials-v1.1.1/PartyInitials.zip",
     "LastUpdate": 1792450609,
-    "Changelog": "Deprecated: use Vanilla+'s Game Config Command feature. Party Initials remains available to download and its existing commands still work. See the plugin description for replacement commands.",
+    "Changelog": "Added Vanilla+ migration instructions.",
     "DownloadCount": 39
   },
   {
@@ -50,7 +50,7 @@
     "Name": "Client Language Override",
     "InternalName": "ClientLanguageOverride",
     "AssemblyVersion": "0.2.3.0",
-    "Description": "Change the client language shown to other players without changing the game's text language. Use /clientlang to choose a language or turn the override off.",
+    "Description": "Select the client language reported to other players. Use /clientlang to choose Japanese, English, German or French, or /clientlang off to restore your original language.",
     "Punchline": "Choose your reported client language.",
     "RepoUrl": "https://github.com/renasagi/dalamud-plugins",
     "ApplicableVersion": "any",
