@@ -15,6 +15,19 @@ Open `/xlplugins` to browse and install the plugins.
 | Client Language Override | Selects the client language reported to other players. | `/clientlang` |
 | Party Initials | Changes party-list and chat name formats. | `/pli` |
 
+## CritLuck
+
+CritLuck shows party hit counts, expected critical/direct-hit rates and luck
+percentiles. Requires [IINACT](https://github.com/marzent/IINACT).
+Add IINACT's repository under **Custom Plugin Repositories** in `/xlsettings`:
+
+```text
+https://raw.githubusercontent.com/marzent/IINACT/main/repo.json
+```
+
+Install **IINACT** and **CritLuck** from `/xlplugins`, then open `/critluck`.
+Click a player row for details. Use **Clear** between encounters.
+
 ## InfoBar
 
 Select entries with `/infobar`, then use `/infobar toggle` to hide or restore

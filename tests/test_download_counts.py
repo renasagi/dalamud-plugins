@@ -129,12 +129,13 @@ class DownloadCountsTests(unittest.TestCase):
             feed = Path(directory) / "feed.json"
             feed.write_text('[{"InternalName":"CritLuck","LastUpdate":123,"AssemblyVersion":"1.0.0.0"}]\n')
             feed.chmod(0o644)
+            original_mode = feed.stat().st_mode & 0o777
             with patch.object(counts, "fetch_releases", return_value=[release()]), contextlib.redirect_stdout(io.StringIO()):
                 self.assertTrue(counts.refresh(feed, "renasagi/dalamud-plugins"))
                 after = feed.read_bytes()
                 self.assertFalse(counts.refresh(feed, "renasagi/dalamud-plugins"))
             self.assertEqual(feed.read_bytes(), after)
-            self.assertEqual(feed.stat().st_mode & 0o777, 0o644)
+            self.assertEqual(feed.stat().st_mode & 0o777, original_mode)
             self.assertEqual(json.loads(after), [{"InternalName": "CritLuck", "LastUpdate": 123,
                                                 "AssemblyVersion": "1.0.0.0", "DownloadCount": 19}])
             self.assertEqual(list(Path(directory).iterdir()), [feed])
