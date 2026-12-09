@@ -45,10 +45,14 @@ as the game.
    `127.0.0.1`, choose a port (`10501` by default), turn SSL off, and start the server.
 2. Open `/critluck` > **Settings**, enter the same **Port**, and click **Apply**.
 3. Enable **Level 100 PvE** for normal level-100 PvE combat. Outside combat,
-   click **Fetch party data** and wait for the ready count before pulling.
+   click **Fetch party stats** and wait for the ready count before pulling.
 
-Refresh party data after gear changes. Click a player in **General** to see
+Fetching is unavailable during combat and stops when combat starts.
+You can also examine party members yourself before pulling to save their stats.
+Refresh party stats after gear changes. Click a player in **General** to see
 attacks and individual hits. Around 50 is typical luck; higher is luckier.
+**Hits counted / total** shows how many damage hits were used in the calculation.
+Hover a dash to see why there is no score, including 0% chances and guaranteed outcomes.
 The encounter selector opens the latest 30 fights. Scoring covers direct damage;
 DoTs, pets and hits with missing stats or buff data are excluded.
 
