@@ -30,15 +30,21 @@ Supports FFXIV Windows build `2026.11.25.0000.0000`.
 ## CritLuck
 
 CritLuck shows party hit counts, expected critical/direct-hit rates and luck
-percentiles. Requires [IINACT](https://github.com/marzent/IINACT).
-Add IINACT's repository under **Custom Plugin Repositories** in `/xlsettings`:
+percentiles for level-100 PvE. Requires [ACT](https://advancedcombattracker.com/),
+the [FFXIV ACT plugin](https://github.com/ravahn/FFXIV_ACT_Plugin), and
+[OverlayPlugin](https://overlayplugin.github.io/OverlayPlugin/) on the same PC
+as the game.
 
-```text
-https://raw.githubusercontent.com/marzent/IINACT/main/repo.json
-```
+1. In **ACT > Plugins > OverlayPlugin > WSServer**, set the address to
+   `127.0.0.1`, choose a port (`10501` by default), turn SSL off, and start the server.
+2. Open `/critluck` > **Settings**, enter the same **Port**, and click **Apply**.
+3. Enable **Level 100 PvE** for normal level-100 PvE combat. Outside combat,
+   click **Fetch party data** and wait for the ready count before pulling.
 
-Install **IINACT** and **CritLuck** from `/xlplugins`, then open `/critluck`.
-Click a player row for details. Use **Clear** between encounters.
+Refresh party data after gear changes. Click a player in **General** to see
+attacks and individual hits. Around 50 is typical luck; higher is luckier.
+The encounter selector opens the latest 30 fights. Scoring covers direct damage;
+DoTs, pets and hits with missing stats or buff data are excluded.
 
 ## InfoBar
 
