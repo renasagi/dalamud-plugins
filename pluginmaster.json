@@ -18,7 +18,7 @@
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/critluck-v2.0.1/CritLuck.zip",
     "LastUpdate": 1796775912,
     "Changelog": "Adds ACT and OverlayPlugin support, party stat refresh, saved encounters and per-attack hit details. Improves recovery after interrupted combat data and failed stat refreshes.",
-    "DownloadCount": 32,
+    "DownloadCount": 35,
     "LoadRequiredState": 0,
     "LoadSync": false,
     "CanUnloadAsync": false,
@@ -71,7 +71,7 @@
     "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.3.0/ClientLanguageOverride.zip",
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.3.0/ClientLanguageOverride.zip",
     "LastUpdate": 1796153399,
-    "DownloadCount": 57,
+    "DownloadCount": 58,
     "Changelog": "Updated for FFXIV Windows build 2026.11.25.0000.0000. Existing language settings are preserved."
   },
   {
@@ -124,7 +124,7 @@
     "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
     "LastUpdate": 1796773164,
-    "DownloadCount": 5,
+    "DownloadCount": 6,
     "Changelog": "Convert supported older Duty Recorder recordings. Search, sort and rename recordings beside Duty Recorder."
   }
 ]
