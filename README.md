@@ -1,12 +1,18 @@
 # Dalamud Plugins
 
-Add this URL under **Custom Plugin Repositories** in `/xlsettings`:
+## Installation
 
-```text
-https://raw.githubusercontent.com/renasagi/dalamud-plugins/main/pluginmaster.json
-```
+1. In game, type `/xlsettings` and open the **Experimental** tab.
+2. Scroll to **Custom Plugin Repositories** and paste this URL into the empty URL field:
 
-Open `/xlplugins` to browse and install the plugins.
+   ```text
+   https://raw.githubusercontent.com/renasagi/dalamud-plugins/main/pluginmaster.json
+   ```
+
+3. Click **+**, leave the repository enabled, then click **Save and Close**.
+4. Type `/xlplugins`, open **All Plugins**, search for a plugin below, and click **Install**.
+
+## Plugins
 
 | Plugin | What it does | Command |
 | --- | --- | --- |
