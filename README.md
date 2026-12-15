@@ -35,26 +35,29 @@ Supports FFXIV Windows build `2026.11.25.0000.0000`.
 
 ## CritLuck
 
-CritLuck shows party hit counts, expected critical/direct-hit rates and luck
-percentiles for level-100 PvE. Requires [ACT](https://advancedcombattracker.com/),
-the [FFXIV ACT plugin](https://github.com/ravahn/FFXIV_ACT_Plugin), and
+CritLuck scores critical-hit and direct-hit luck from level 1 to 100, including
+in synced duties. Supported pet attacks count toward their owner's score.
+
+You need [ACT](https://advancedcombattracker.com/), the
+[FFXIV ACT plugin](https://github.com/ravahn/FFXIV_ACT_Plugin), and
 [OverlayPlugin](https://overlayplugin.github.io/OverlayPlugin/) on the same PC
 as the game.
 
 1. In **ACT > Plugins > OverlayPlugin > WSServer**, set the address to
    `127.0.0.1`, choose a port (`10501` by default), turn SSL off, and start the server.
 2. Open `/critluck` > **Settings**, enter the same **Port**, and click **Apply**.
-3. Enable **Level 100 PvE** for normal level-100 PvE combat. Outside combat,
-   click **Fetch party stats** and wait for the ready count before pulling.
+3. Enable **PvE scoring**. Before pulling, click **Fetch party stats** or
+   examine party members yourself.
 
-Fetching is unavailable during combat and stops when combat starts.
-You can also examine party members yourself before pulling to save their stats.
-Refresh party stats after gear changes. Click a player in **General** to see
-attacks and individual hits. Around 50 is typical luck; higher is luckier.
-**Hits counted / total** shows how many damage hits were used in the calculation.
-Hover a dash to see why there is no score, including 0% chances and guaranteed outcomes.
-The encounter selector opens the latest 30 fights. Scoring covers direct damage;
-DoTs, pets and hits with missing stats or buff data are excluded.
+Fetching stops when combat starts. Refresh party stats after gear or food
+changes and when food wears off.
+
+Click a player in **General** to see attacks and individual hits. A score
+around 50 is typical. Higher scores mean better luck. **Hits counted / total**
+shows how many hits went into the score. Hover a dash to see why a score is
+unavailable. The encounter selector keeps the latest 30 fights.
+
+CritLuck skips damage over time and hits with missing stats or buff data.
 
 ## InfoBar
 
