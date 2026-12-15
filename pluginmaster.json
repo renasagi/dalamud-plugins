@@ -18,7 +18,7 @@
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/critluck-v2.1.0/CritLuck.zip",
     "LastUpdate": 1797293847,
     "Changelog": "- CritLuck now works from level 1 to 100, including in synced duties.\n- Supported pet attacks now count toward their owner's score.\n- CritLuck clears saved party stats when a player's food changes or wears off.",
-    "DownloadCount": 40,
+    "DownloadCount": 44,
     "LoadRequiredState": 0,
     "LoadSync": false,
     "CanUnloadAsync": false,
