@@ -27,9 +27,13 @@
 Reprise opens to the left of Duty Recorder, or with `/reprise`. Search by duty
 or recording name, sort by date or name, and double-click a recording to rename it.
 
-Select an older recording and click **Convert and add to ARR**. Refresh
+Choose **Convert**, select an older recording and click **Convert and add to ARR**. Refresh
 **A Realm Recorded (ARR)** to select and play the converted copy. Originals are kept.
 Recordings already on the current version are hidden from the conversion list.
+
+Use **Include other folders** to search outside ARR's folders. To save one
+attempt, choose **Anonymize**, set **Range** to **Last pull** or enter a pull
+number, then click **Anonymize and add to ARR**.
 
 Supports FFXIV Windows build `2026.11.25.0000.0000`.
 
