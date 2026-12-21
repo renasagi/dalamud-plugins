@@ -18,7 +18,7 @@
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/critluck-v2.1.1/CritLuck.zip",
     "LastUpdate": 1797433225,
     "Changelog": "- Fixed an issue where pets could trigger an “Out-of-order ACT events” error and prevent the entire party from receiving scores.",
-    "DownloadCount": 47,
+    "DownloadCount": 48,
     "LoadRequiredState": 0,
     "LoadSync": false,
     "CanUnloadAsync": false,
