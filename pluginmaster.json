@@ -103,7 +103,7 @@
     "Author": "renasagi",
     "Name": "Reprise",
     "InternalName": "ReplayConverter",
-    "AssemblyVersion": "0.0.1.0",
+    "AssemblyVersion": "0.0.2.0",
     "Description": "Browse, rename and convert supported older Duty Recorder recordings. Opens beside Duty Recorder. Use /reprise to open it separately.",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/renasagi/dalamud-plugins",
@@ -121,10 +121,10 @@
     "AcceptsFeedback": false,
     "IsHide": false,
     "IsTestingExclusive": false,
-    "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
-    "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.1/Reprise.zip",
-    "LastUpdate": 1796773164,
+    "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.2/Reprise.zip",
+    "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.2/Reprise.zip",
+    "LastUpdate": 1797896817,
     "DownloadCount": 10,
-    "Changelog": "Convert supported older Duty Recorder recordings. Search, sort and rename recordings beside Duty Recorder."
+    "Changelog": "Save a single pull or clip, replace player names with job names and search the same folders as ARR. Fixed a playback crash and overlapping party slots."
   }
 ]
