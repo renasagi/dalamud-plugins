@@ -124,7 +124,7 @@
     "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.2/Reprise.zip",
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.2/Reprise.zip",
     "LastUpdate": 1797896817,
-    "DownloadCount": 10,
+    "DownloadCount": 13,
     "Changelog": "Save a single pull or clip, replace player names with job names and search the same folders as ARR. Fixed a playback crash and overlapping party slots."
   }
 ]
