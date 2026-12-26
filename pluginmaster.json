@@ -71,7 +71,7 @@
     "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.3.0/ClientLanguageOverride.zip",
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/clientlanguageoverride-v0.2.3.0/ClientLanguageOverride.zip",
     "LastUpdate": 1796153399,
-    "DownloadCount": 60,
+    "DownloadCount": 61,
     "Changelog": "Updated for FFXIV Windows build 2026.11.25.0000.0000. Existing language settings are preserved."
   },
   {
@@ -97,7 +97,7 @@
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/infobar-v0.1.0/InfoBar.zip",
     "LastUpdate": 1792878813,
     "Changelog": "Hide and restore selected Server Info Bar entries with /infobar. Entry names and aliases are detected automatically.",
-    "DownloadCount": 15
+    "DownloadCount": 16
   },
   {
     "Author": "renasagi",
@@ -124,7 +124,7 @@
     "DownloadLinkInstall": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.2/Reprise.zip",
     "DownloadLinkUpdate": "https://github.com/renasagi/dalamud-plugins/releases/download/reprise-v0.0.2/Reprise.zip",
     "LastUpdate": 1797896817,
-    "DownloadCount": 13,
+    "DownloadCount": 14,
     "Changelog": "Save a single pull or clip, replace player names with job names and search the same folders as ARR. Fixed a playback crash and overlapping party slots."
   }
 ]
